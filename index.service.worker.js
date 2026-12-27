@@ -4,7 +4,7 @@
 // Incrementing CACHE_VERSION will kick off the install event and force
 // previously cached resources to be updated from the network.
 /** @type {string} */
-const CACHE_VERSION = '1798383094|72530451';
+const CACHE_VERSION = '1798391570|592149296';
 /** @type {string} */
 const CACHE_PREFIX = 'Arithmora: A Crô-sw-cache-';
 const CACHE_NAME = CACHE_PREFIX + CACHE_VERSION;

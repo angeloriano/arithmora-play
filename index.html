@@ -96,6 +96,387 @@ body {
 <meta name="theme-color" content="#0d1221"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="screen-orientation" content="landscape"><meta name="x5-orientation" content="landscape"><style>html,body,#canvas{width:100%;height:100%;margin:0;padding:0;touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;}</style>
 	<script>/*arithmora-sw-refresh*/if('serviceWorker' in navigator){navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.update();});});navigator.serviceWorker.addEventListener('controllerchange',function(){if(!sessionStorage.getItem('arithmora_sw_reloaded')){sessionStorage.setItem('arithmora_sw_reloaded','1');window.location.reload();}});}</script></head>
 	<body>
+
+<!-- ARITHMORA MOBILE LAUNCHER (Option 2 - Summarized) -->
+<style id="arithmora-launcher-style">
+#arithmora-launcher{position:fixed;inset:0;z-index:9999;display:none;flex-direction:column;background:radial-gradient(circle at top,#182442 0%,#0b101d 68%,#070a13 100%);color:#f4f7ff;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;touch-action:pan-y;-webkit-user-select:none;user-select:none;overflow:hidden}
+#arithmora-launcher.active{display:flex}
+.al-header{padding:12px 16px;background:rgba(10,14,26,.94);border-bottom:1px solid rgba(245,194,66,.35);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
+.al-title{font-size:22px;font-weight:900;letter-spacing:1.5px;color:#ffd84d;line-height:1.1}
+.al-sub{font-size:12px;color:#8be5ff;margin-top:2px}
+.al-shards{background:rgba(28,42,74,.92);border:1.5px solid rgba(91,227,255,.5);border-radius:999px;padding:6px 13px;font-size:14px;font-weight:800;color:#ffe98a;white-space:nowrap}
+.al-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 14px;display:flex;flex-direction:column;gap:11px;max-width:680px;width:100%;margin:0 auto;box-sizing:border-box}
+.al-card{background:rgba(18,26,46,.92);border:1.5px solid rgba(91,200,255,.32);border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:9px}
+.al-label{font-size:13px;font-weight:800;letter-spacing:.7px;text-transform:uppercase;color:#ffd84d}
+.al-row{display:flex;gap:8px;align-items:center}
+.al-input{width:100%;box-sizing:border-box;background:#0b1120;border:1.5px solid rgba(91,200,255,.45);border-radius:11px;padding:10px 12px;color:#fff;font-size:16px;font-weight:600;-webkit-user-select:text;user-select:text}
+.al-input:focus{outline:none;border-color:#ffd447}
+.al-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+@media (max-width:500px){.al-pills{grid-template-columns:repeat(3,1fr)}}
+.al-pill{padding:10px 6px;border-radius:11px;border:2px solid rgba(88,118,170,.42);background:#10182b;color:#fff;font-size:15px;font-weight:700;text-align:center;cursor:pointer}
+.al-pill.sel{background:#1c4b75;border-color:#ffd447}
+.al-pill.gsel{background:#165b3d;border-color:#57ff9a}
+.al-perk{font-size:14px;color:#e7efff;line-height:1.35}
+.al-perk b{color:#ffd84d}
+.al-footer{padding:10px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(9,13,24,.97);border-top:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;gap:8px;flex-shrink:0;max-width:680px;width:100%;margin:0 auto;box-sizing:border-box}
+.al-play{width:100%;padding:15px;border-radius:15px;border:2px solid #63ff9e;background:linear-gradient(135deg,#177245,#1f8f54);color:#fff;font-size:19px;font-weight:900;letter-spacing:.7px;cursor:pointer;box-shadow:0 6px 20px rgba(28,170,96,.35)}
+.al-play:disabled{opacity:.82;border-color:#4b799c;background:#1a2b44}
+.al-prog-wrap{width:100%;height:7px;background:#10182b;border-radius:999px;overflow:hidden}
+.al-prog-bar{height:100%;width:8%;background:linear-gradient(90deg,#39d0ff,#5bff9f);transition:width .2s ease}
+.al-btn{padding:10px 12px;border-radius:11px;border:1.5px solid rgba(91,200,255,.5);background:#152540;color:#fff;font-size:14px;font-weight:700;cursor:pointer;text-align:center}
+.al-btn.gold{border-color:#ffd447;background:#3a2c12}
+.al-btn:disabled{opacity:.48}
+.al-modal{position:fixed;inset:0;z-index:10000;background:rgba(5,8,16,.84);display:none;align-items:center;justify-content:center;padding:14px}
+.al-modal.open{display:flex}
+.al-modal-box{background:#0e1526;border:2px solid #ffd447;border-radius:18px;width:100%;max-width:560px;max-height:86vh;display:flex;flex-direction:column;overflow:hidden}
+.al-modal-hd{padding:12px 16px;border-bottom:1px solid rgba(255,255,255,.1);display:flex;justify-content:space-between;align-items:center}
+.al-modal-bd{padding:12px 16px;overflow-y:auto;-webkit-overflow-scrolling:touch;display:flex;flex-direction:column;gap:10px}
+.al-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.al-item:last-child{border-bottom:none}
+.al-item-title{font-size:15px;font-weight:800;color:#fff}
+.al-item-sub{font-size:13px;color:#bdd0f0;margin-top:2px}
+</style>
+
+<div id="arithmora-launcher" aria-label="Menu Arithmora">
+  <div class="al-header">
+    <div>
+      <div class="al-title">ARITHMORA</div>
+      <div class="al-sub">Roguelike Matemático • 6º ao 9º Ano</div>
+    </div>
+    <div class="al-shards" id="al-shards-pill">Frags: 0</div>
+  </div>
+
+  <div class="al-body">
+    <div class="al-card">
+      <div class="al-row">
+        <input id="al-name" class="al-input" type="text" placeholder="Seu apelido" maxlength="24" style="flex:2">
+        <input id="al-class" class="al-input" type="text" placeholder="Turma (7A)" maxlength="10" style="flex:1">
+      </div>
+    </div>
+
+    <div class="al-card">
+      <div class="al-label">Herói</div>
+      <div class="al-pills" id="al-hero-pills"></div>
+      <div class="al-perk" id="al-hero-perk"></div>
+    </div>
+
+    <div class="al-card">
+      <div class="al-label">Série</div>
+      <div class="al-pills" id="al-grade-pills"></div>
+      <div class="al-perk" id="al-grade-topic" style="color:#86f7c2"></div>
+    </div>
+  </div>
+
+  <div class="al-footer">
+    <div class="al-prog-wrap" id="al-prog-wrap"><div class="al-prog-bar" id="al-prog-bar"></div></div>
+    <button class="al-play" id="al-play-btn" disabled>CARREGANDO ARENA 3D...</button>
+    <div class="al-row">
+      <button class="al-btn" id="al-open-shop" style="flex:1">Loja &amp; Armas</button>
+      <button class="al-btn" id="al-open-more" style="flex:1">Placar &amp; Opções</button>
+    </div>
+  </div>
+</div>
+
+<div class="al-modal" id="al-modal-shop">
+  <div class="al-modal-box">
+    <div class="al-modal-hd">
+      <div class="al-label" style="font-size:16px">Melhorias &amp; Arsenal</div>
+      <button class="al-btn" id="al-close-shop" style="padding:6px 12px">Fechar</button>
+    </div>
+    <div class="al-modal-bd">
+      <div class="al-label">Melhorias</div>
+      <div id="al-meta-list"></div>
+      <div class="al-label" style="margin-top:8px">Armas</div>
+      <div id="al-weapon-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="al-modal" id="al-modal-more">
+  <div class="al-modal-box">
+    <div class="al-modal-hd">
+      <div class="al-label" style="font-size:16px">Placar &amp; Opções</div>
+      <button class="al-btn" id="al-close-more" style="padding:6px 12px">Fechar</button>
+    </div>
+    <div class="al-modal-bd">
+      <div class="al-perk" id="al-stats-summary"></div>
+      <div class="al-row" style="flex-wrap:wrap">
+        <button class="al-btn" id="al-touch-btn" style="flex:1">Touch: AUTO</button>
+        <button class="al-btn" id="al-intro-btn" style="flex:1">Ver Abertura</button>
+        <button class="al-btn" id="al-hub3d-btn" style="flex:1">Acampamento 3D</button>
+      </div>
+      <div class="al-label" style="margin-top:6px">Placar Top 5 &amp; Medalhas</div>
+      <div class="al-item-sub" id="al-board-box" style="white-space:pre-line;font-size:14px;color:#e7efff"></div>
+    </div>
+  </div>
+</div>
+
+<script id="arithmora-launcher-js">
+(function(){
+  var isMobile = (/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || ((navigator.maxTouchPoints > 0 || 'ontouchstart' in window) && Math.min(window.innerWidth, window.innerHeight) <= 950) || Math.min(window.innerWidth, window.innerHeight) <= 700);
+  window.ARITHMORA_HTML_MODE = isMobile;
+  window.ARITHMORA_HTML_ACTIVE = isMobile;
+  window.ARITHMORA_FORCE_3D_HUB = false;
+  window._arithmoraPendingAction = '';
+
+  var HEROES = [
+    {id:'mage', name:'Lyra', perk:'<b>Maga</b> • 100 HP • +25% dano mágico • [1] Bolas de Fogo/Água • [2] Raios'},
+    {id:'knight', name:'Breno', perk:'<b>Cavaleiro</b> • 140 HP • +8 Escudo por acerto • [1] Corte 360° • [2] Muralha + Jato'},
+    {id:'rogue', name:'Kael', perk:'<b>Ladino</b> • 95 HP • +85% crítico Relâmpago • [1] Adagas • [2] Passo + Raios'},
+    {id:'ranger', name:'Davi', perk:'<b>Arqueiro</b> • 105 HP • Tiro duplo no Combo 2 • [1] Saraivada • [2] Jato Hidráulico'},
+    {id:'barbarian', name:'Tarek', perk:'<b>Bárbaro</b> • 160 HP • Cura +6 HP por acerto • [1] Terremoto Fogo • [2] Fúria'}
+  ];
+  var GRADES = [
+    {id:'progressive', label:'Aventura', topic:'Progressivo: começa no 6º Ano e avança até o 9º Ano!'},
+    {id:'6', label:'6º Ano', topic:'Tabuada relâmpago, expressões curtas, frações e potências.'},
+    {id:'7', label:'7º Ano', topic:'Regra de sinais, inteiros, porcentagens e equações.'},
+    {id:'8', label:'8º Ano', topic:'Equações do 1º grau, raízes, potências e regra de três.'},
+    {id:'9', label:'9º Ano', topic:'Pitágoras, x², função afim e quadrado da soma.'}
+  ];
+  var UPGRADES = [
+    {id:'vitality', name:'Coração Robusto', desc:'+15 HP inicial por nível', max_lv:5, base_cost:15},
+    {id:'power', name:'Mente Afiada', desc:'+12% Dano por nível', max_lv:5, base_cost:20},
+    {id:'wisdom', name:'Bolsa de Fragmentos', desc:'+20% Fragmentos ganhos', max_lv:4, base_cost:25},
+    {id:'focus', name:'Reflexo Relâmpago', desc:'+1.5s no Cálculo Relâmpago', max_lv:4, base_cost:18}
+  ];
+  var WEAPONS = [
+    {id:'default', name:'Arma Clássica', cost:0, desc:'Arma padrão da Academia.'},
+    {id:'wand_prism', name:'Varinha Prismática', cost:20, desc:'Jatos de água +35% mais rápidos.'},
+    {id:'sword_rune', name:'Espada Rúnica', cost:25, desc:'Ondas cortantes douradas +25% dano.'},
+    {id:'bow_elven', name:'Arco Élfico', cost:30, desc:'Dispara 2 flechas velozes em leque.'},
+    {id:'fist_lightning', name:'Manopla Relâmpago', cost:35, desc:'Raios ultrarrápidos (+55% cadência).'},
+    {id:'hammer_pythagoras', name:'Martelo de Pitágoras', cost:35, desc:'Impacto pesado +45% de dano.'},
+    {id:'spear_ratio', name:'Lança da Proporção', cost:40, desc:'Projéteis perfurantes (2 inimigos).'},
+    {id:'staff_star', name:'Cajado Estelar', cost:45, desc:'2 bolas de fogo + menor recarga [E].'},
+    {id:'axe_titan', name:'Machado Titânico', cost:45, desc:'Discos flamejantes +38% dano.'}
+  ];
+  var MEDALS = [
+    {id:'first_spark', name:'Primeira Centelha'},
+    {id:'combo_3', name:'Mente em Chamas'},
+    {id:'combo_5', name:'Gênio Imparável'},
+    {id:'lightning_3', name:'Raio Mental'},
+    {id:'vorak_slayer', name:'Guardião Caído'},
+    {id:'kaelith_slayer', name:'Sombra Dissipada'},
+    {id:'arithmora_hero', name:'Salvador de Arithmora'},
+    {id:'veteran_25', name:'Estudante Dedicado'}
+  ];
+
+  var state = {
+    shards:0, best_combo:0, total_correct:0, total_answered:0, total_wins:0, accuracy:0,
+    meta_levels:{vitality:0,power:0,wisdom:0,focus:0},
+    student_name:'Aprendiz', student_class:'7A',
+    selected_hero:'mage', selected_grade:'progressive', touch_controls_mode:'auto',
+    unlocked_medals:[], unlocked_weapons:['default'], equipped_hub_weapon:'default', leaderboard:[]
+  };
+  try{
+    var saved = JSON.parse(localStorage.getItem('arithmora_meta_sync') || 'null');
+    if(saved && typeof saved === 'object') Object.assign(state, saved);
+  }catch(e){}
+
+  var root = document.getElementById('arithmora-launcher');
+  var canvas = document.getElementById('canvas');
+  var engineReady = false;
+  var queuedAction = '';
+
+  function requestFS(){
+    try{
+      var e = document.documentElement;
+      if(!document.fullscreenElement && e.requestFullscreen) e.requestFullscreen().catch(function(){});
+      else if(!document.webkitFullscreenElement && e.webkitRequestFullscreen) e.webkitRequestFullscreen();
+      if(screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function(){});
+    }catch(err){}
+  }
+
+  function saveLaunch(){
+    try{
+      localStorage.setItem('arithmora_meta_sync', JSON.stringify(state));
+      localStorage.setItem('arithmora_launch_cfg', JSON.stringify({
+        student_name: state.student_name, student_class: state.student_class,
+        selected_hero: state.selected_hero, selected_grade: state.selected_grade,
+        touch_controls_mode: state.touch_controls_mode,
+        shards: state.shards, meta_levels: state.meta_levels,
+        unlocked_weapons: state.unlocked_weapons, equipped_hub_weapon: state.equipped_hub_weapon
+      }));
+    }catch(e){}
+  }
+
+  function closeModals(){
+    document.getElementById('al-modal-shop').classList.remove('open');
+    document.getElementById('al-modal-more').classList.remove('open');
+  }
+
+  function launchGame(action){
+    saveLaunch();
+    closeModals();
+    if(action === 'start_run' || action === 'open_intro') requestFS();
+    if(!engineReady){
+      queuedAction = action;
+      document.getElementById('al-play-btn').textContent = 'PREPARANDO ARENA 3D...';
+      return;
+    }
+    window.ARITHMORA_HTML_ACTIVE = false;
+    window.ARITHMORA_FORCE_3D_HUB = (action === 'open_hub');
+    root.classList.remove('active');
+    if(canvas) canvas.focus();
+    window._arithmoraPendingAction = action;
+  }
+
+  function render(){
+    document.getElementById('al-shards-pill').textContent = 'Frags: ' + state.shards;
+    var nameIn = document.getElementById('al-name');
+    var clsIn = document.getElementById('al-class');
+    if(nameIn.value !== state.student_name) nameIn.value = state.student_name;
+    if(clsIn.value !== state.student_class) clsIn.value = state.student_class;
+
+    var curH = HEROES.find(function(h){return h.id === state.selected_hero;}) || HEROES[0];
+    document.getElementById('al-hero-perk').innerHTML = curH.perk;
+
+    var hp = document.getElementById('al-hero-pills');
+    hp.innerHTML = '';
+    HEROES.forEach(function(h){
+      var b = document.createElement('button');
+      b.className = 'al-pill' + (h.id === state.selected_hero ? ' sel' : '');
+      b.textContent = h.name;
+      b.onclick = function(){ state.selected_hero = h.id; saveLaunch(); render(); };
+      hp.appendChild(b);
+    });
+
+    var gp = document.getElementById('al-grade-pills');
+    gp.innerHTML = '';
+    var curG = GRADES.find(function(g){return g.id === state.selected_grade;}) || GRADES[0];
+    GRADES.forEach(function(g){
+      var b = document.createElement('button');
+      b.className = 'al-pill' + (g.id === state.selected_grade ? ' gsel' : '');
+      b.textContent = g.label;
+      b.onclick = function(){ state.selected_grade = g.id; saveLaunch(); render(); };
+      gp.appendChild(b);
+    });
+    document.getElementById('al-grade-topic').textContent = curG.topic;
+
+    document.getElementById('al-stats-summary').textContent =
+      'Fragmentos: ' + state.shards + '  •  Vitórias: ' + state.total_wins +
+      '  •  Combo Máx: x' + state.best_combo + '  •  Precisão: ' + (state.accuracy || 0) + '%';
+    document.getElementById('al-touch-btn').textContent = 'Touch: ' + state.touch_controls_mode.toUpperCase();
+
+    var ml = document.getElementById('al-meta-list');
+    ml.innerHTML = '';
+    UPGRADES.forEach(function(u){
+      var lv = (state.meta_levels && state.meta_levels[u.id]) || 0;
+      var maxed = lv >= u.max_lv;
+      var cost = u.base_cost * (lv + 1);
+      var row = document.createElement('div'); row.className = 'al-item';
+      row.innerHTML = '<div><div class="al-item-title">' + u.name + ' (' + lv + '/' + u.max_lv + ')</div><div class="al-item-sub">' + u.desc + '</div></div>';
+      var btn = document.createElement('button');
+      btn.className = 'al-btn gold';
+      btn.textContent = maxed ? 'MÁX' : cost + ' Frags';
+      btn.disabled = maxed || state.shards < cost;
+      btn.onclick = function(){
+        if(!maxed && state.shards >= cost){
+          state.shards -= cost;
+          state.meta_levels[u.id] = lv + 1;
+          saveLaunch(); render();
+        }
+      };
+      row.appendChild(btn); ml.appendChild(row);
+    });
+
+    var wl = document.getElementById('al-weapon-list');
+    wl.innerHTML = '';
+    WEAPONS.forEach(function(w){
+      var unlocked = state.unlocked_weapons.indexOf(w.id) >= 0;
+      var eq = state.equipped_hub_weapon === w.id;
+      var row = document.createElement('div'); row.className = 'al-item';
+      row.innerHTML = '<div><div class="al-item-title">' + w.name + '</div><div class="al-item-sub">' + w.desc + '</div></div>';
+      var btn = document.createElement('button');
+      btn.className = 'al-btn' + (unlocked ? '' : ' gold');
+      if(eq){ btn.textContent = 'EQUIPADA'; btn.disabled = true; }
+      else if(unlocked){ btn.textContent = 'Equipar'; }
+      else { btn.textContent = w.cost + ' Frags'; btn.disabled = state.shards < w.cost; }
+      btn.onclick = function(){
+        if(unlocked){ state.equipped_hub_weapon = w.id; saveLaunch(); render(); }
+        else if(state.shards >= w.cost){
+          state.shards -= w.cost;
+          state.unlocked_weapons.push(w.id);
+          state.equipped_hub_weapon = w.id;
+          saveLaunch(); render();
+        }
+      };
+      row.appendChild(btn); wl.appendChild(row);
+    });
+
+    var btxt = '';
+    if(!state.leaderboard || !state.leaderboard.length){
+      btxt = 'Nenhuma partida finalizada ainda.\n';
+    }else{
+      state.leaderboard.forEach(function(e, i){
+        btxt += (i+1) + 'º ' + (e.name||'?') + ' (' + (e.turma||'-') + ') — ' + (e.score||0) + ' pts\n';
+      });
+    }
+    btxt += '\nMEDALHAS (' + (state.unlocked_medals ? state.unlocked_medals.length : 0) + '/' + MEDALS.length + '):\n';
+    MEDALS.forEach(function(m){
+      var got = state.unlocked_medals && state.unlocked_medals.indexOf(m.id) >= 0;
+      btxt += (got ? '[OK] ' : '[ ] ') + m.name + '\n';
+    });
+    document.getElementById('al-board-box').textContent = btxt;
+  }
+
+  document.getElementById('al-open-shop').onclick = function(){ document.getElementById('al-modal-shop').classList.add('open'); };
+  document.getElementById('al-close-shop').onclick = closeModals;
+  document.getElementById('al-open-more').onclick = function(){ document.getElementById('al-modal-more').classList.add('open'); };
+  document.getElementById('al-close-more').onclick = closeModals;
+  document.getElementById('al-name').oninput = function(e){ state.student_name = e.target.value; saveLaunch(); };
+  document.getElementById('al-class').oninput = function(e){ state.student_class = e.target.value; saveLaunch(); };
+  document.getElementById('al-touch-btn').onclick = function(){
+    var m = ['auto','on','off'];
+    state.touch_controls_mode = m[(m.indexOf(state.touch_controls_mode)+1)%3];
+    saveLaunch(); render();
+  };
+  document.getElementById('al-intro-btn').onclick = function(){ launchGame('open_intro'); };
+  document.getElementById('al-hub3d-btn').onclick = function(){ launchGame('open_hub'); };
+  document.getElementById('al-play-btn').onclick = function(){ launchGame('start_run'); };
+
+  window._arithmoraSetProgress = function(cur, tot){
+    var bar = document.getElementById('al-prog-bar');
+    var btn = document.getElementById('al-play-btn');
+    if(cur > 0 && tot > 0){
+      var pct = Math.min(99, Math.round((cur / tot) * 100));
+      bar.style.width = pct + '%';
+      if(!engineReady) btn.textContent = 'CARREGANDO ARENA 3D (' + pct + '%)...';
+    }
+  };
+  window._arithmoraEngineReady = function(){
+    engineReady = true;
+    var wrap = document.getElementById('al-prog-wrap');
+    if(wrap) wrap.style.display = 'none';
+    var btn = document.getElementById('al-play-btn');
+    btn.disabled = false;
+    btn.textContent = 'INICIAR AVENTURA (TELA CHEIA)';
+    if(queuedAction){
+      var act = queuedAction; queuedAction = '';
+      launchGame(act);
+    }
+  };
+  window._arithmoraShowLauncher = function(){
+    window.ARITHMORA_HTML_ACTIVE = true;
+    window.ARITHMORA_FORCE_3D_HUB = false;
+    try{
+      var s = JSON.parse(localStorage.getItem('arithmora_meta_sync') || 'null');
+      if(s && typeof s === 'object') Object.assign(state, s);
+    }catch(e){}
+    render();
+    root.classList.add('active');
+  };
+  window._arithmoraOnMetaSync = function(s){
+    if(s && typeof s === 'object'){ Object.assign(state, s); render(); }
+  };
+
+  if(isMobile){
+    root.classList.add('active');
+    render();
+  }
+})();
+</script>
+
 		<canvas id="canvas">
 			Your browser does not support the canvas tag.
 		</canvas>
@@ -112,7 +493,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":63592560,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":63595888,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
@@ -205,6 +586,7 @@ const engine = new Engine(GODOT_CONFIG);
 				if (current > 0 && total > 0) {
 					statusProgress.value = current;
 					statusProgress.max = total;
+					if (window._arithmoraSetProgress) window._arithmoraSetProgress(current, total);
 				} else {
 					statusProgress.removeAttribute('value');
 					statusProgress.removeAttribute('max');
@@ -212,6 +594,7 @@ const engine = new Engine(GODOT_CONFIG);
 			},
 		}).then(() => {
 			setStatusMode('hidden');
+			if (window._arithmoraEngineReady) window._arithmoraEngineReady();
 		}, displayFailureNotice);
 	}
 }());

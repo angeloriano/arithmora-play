@@ -152,6 +152,7 @@ body {
         <input id="al-name" class="al-input" type="text" placeholder="Seu apelido" maxlength="24" style="flex:2">
         <input id="al-class" class="al-input" type="text" placeholder="Turma (7A)" maxlength="10" style="flex:1">
       </div>
+      <button class="al-btn" id="al-daily-btn" style="padding:8px 10px;font-size:13px">Desafio da Turma: ATIVO (Mesmas Questões)</button>
     </div>
 
     <div class="al-card">
@@ -205,7 +206,13 @@ body {
         <button class="al-btn" id="al-intro-btn" style="flex:1">Ver Abertura</button>
         <button class="al-btn" id="al-hub3d-btn" style="flex:1">Acampamento 3D</button>
       </div>
-      <div class="al-label" style="margin-top:6px">Placar Top 5 &amp; Medalhas</div>
+      <div class="al-label" style="margin-top:6px">Placar Ao Vivo da Turma</div>
+      <div class="al-row">
+        <button class="al-btn" id="al-online-scope" style="flex:1;padding:7px">Minha Turma</button>
+        <button class="al-btn" id="al-online-refresh" style="padding:7px 12px">Atualizar</button>
+      </div>
+      <div class="al-item-sub" id="al-online-box" style="white-space:pre-line;font-size:14px;color:#aef7d4">Carregando...</div>
+      <div class="al-label" style="margin-top:6px">Placar Local &amp; Medalhas</div>
       <div class="al-item-sub" id="al-board-box" style="white-space:pre-line;font-size:14px;color:#e7efff"></div>
     </div>
   </div>
@@ -264,10 +271,13 @@ body {
   var state = {
     shards:0, best_combo:0, total_correct:0, total_answered:0, total_wins:0, accuracy:0,
     meta_levels:{vitality:0,power:0,wisdom:0,focus:0},
-    student_name:'Aprendiz', student_class:'7A',
+    student_name:'Aprendiz', student_class:'7A', daily_challenge_mode:true,
     selected_hero:'mage', selected_grade:'progressive', touch_controls_mode:'auto',
     unlocked_medals:[], unlocked_weapons:['default'], equipped_hub_weapon:'default', leaderboard:[]
   };
+  var SB_URL = 'https://yysfbzwdgijkiuhfnece.supabase.co/rest/v1/arithmora_turma_scores';
+  var SB_KEY = 'sb_publishable_3GojZkX4Z4SLEGINpNl8PQ_9Rs7dAi1';
+  var onlineOnlyTurma = true;
   try{
     var saved = JSON.parse(localStorage.getItem('arithmora_meta_sync') || 'null');
     if(saved && typeof saved === 'object') Object.assign(state, saved);
@@ -292,6 +302,7 @@ body {
       localStorage.setItem('arithmora_meta_sync', JSON.stringify(state));
       localStorage.setItem('arithmora_launch_cfg', JSON.stringify({
         student_name: state.student_name, student_class: state.student_class,
+        daily_challenge_mode: state.daily_challenge_mode !== false,
         selected_hero: state.selected_hero, selected_grade: state.selected_grade,
         touch_controls_mode: state.touch_controls_mode,
         shards: state.shards, meta_levels: state.meta_levels,
@@ -353,6 +364,13 @@ body {
     });
     document.getElementById('al-grade-topic').textContent = curG.topic;
 
+    var dbtn = document.getElementById('al-daily-btn');
+    if(dbtn){
+      var dOn = state.daily_challenge_mode !== false;
+      dbtn.textContent = dOn ? 'Desafio da Turma: ATIVO (Mesmas Questões)' : 'Desafio da Turma: LIVRE (Aleatório)';
+      dbtn.style.borderColor = dOn ? '#57ff9a' : 'rgba(91,200,255,.45)';
+      dbtn.style.background = dOn ? '#14442f' : '#152540';
+    }
     document.getElementById('al-stats-summary').textContent =
       'Fragmentos: ' + state.shards + '  •  Vitórias: ' + state.total_wins +
       '  •  Combo Máx: x' + state.best_combo + '  •  Precisão: ' + (state.accuracy || 0) + '%';
@@ -420,10 +438,34 @@ body {
     document.getElementById('al-board-box').textContent = btxt;
   }
 
+  function loadOnlineBoard(){
+    var box = document.getElementById('al-online-box');
+    var sbtn = document.getElementById('al-online-scope');
+    var turma = (state.student_class || 'GERAL').trim().toUpperCase() || 'GERAL';
+    if(sbtn) sbtn.textContent = onlineOnlyTurma ? ('Turma: ' + turma) : 'Todas Turmas';
+    if(box) box.textContent = 'Buscando placar ao vivo...';
+    var today = new Date().toISOString().slice(0,10);
+    var url = SB_URL + '?select=turma_code,student_name,score,max_combo,rooms_cleared,victory&order=score.desc&limit=10&challenge_day=eq.' + encodeURIComponent(today);
+    if(onlineOnlyTurma) url += '&turma_code=eq.' + encodeURIComponent(turma);
+    fetch(url, {headers:{'apikey':SB_KEY,'Accept':'application/json'}})
+      .then(function(r){ return r.ok ? r.json() : Promise.reject(r.status); })
+      .then(function(rows){
+        if(!box) return;
+        if(!rows || !rows.length){ box.textContent = 'Sem pontuações hoje para esse filtro ainda.'; return; }
+        box.textContent = rows.map(function(r, i){
+          return (i+1) + 'º ' + (r.victory ? '[Vitória] ' : '') + (r.student_name||'?') + ' (' + (r.turma_code||'-') + ') — ' + (r.score||0) + ' pts (x' + (r.max_combo||0) + ')';
+        }).join('\n');
+      })
+      .catch(function(){ if(box) box.textContent = 'Placar online indisponível offline.'; });
+  }
+
   document.getElementById('al-open-shop').onclick = function(){ document.getElementById('al-modal-shop').classList.add('open'); };
   document.getElementById('al-close-shop').onclick = closeModals;
-  document.getElementById('al-open-more').onclick = function(){ document.getElementById('al-modal-more').classList.add('open'); };
+  document.getElementById('al-open-more').onclick = function(){ document.getElementById('al-modal-more').classList.add('open'); loadOnlineBoard(); };
   document.getElementById('al-close-more').onclick = closeModals;
+  document.getElementById('al-online-scope').onclick = function(){ onlineOnlyTurma = !onlineOnlyTurma; loadOnlineBoard(); };
+  document.getElementById('al-online-refresh').onclick = loadOnlineBoard;
+  document.getElementById('al-daily-btn').onclick = function(){ state.daily_challenge_mode = (state.daily_challenge_mode === false); saveLaunch(); render(); };
   document.getElementById('al-name').oninput = function(e){ state.student_name = e.target.value; saveLaunch(); };
   document.getElementById('al-class').oninput = function(e){ state.student_class = e.target.value; saveLaunch(); };
   document.getElementById('al-touch-btn').onclick = function(){
@@ -493,7 +535,7 @@ body {
 
 		<script src="index.js"></script>
 		<script>
-const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":64098492,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
+const GODOT_CONFIG = {"args":[],"canvasResizePolicy":2,"emscriptenPoolSize":8,"ensureCrossOriginIsolationHeaders":false,"executable":"index","experimentalVK":false,"fileSizes":{"index.pck":64107820,"index.wasm":32012415},"focusCanvas":true,"gdextensionLibs":[],"godotPoolSize":4,"serviceWorker":"index.service.worker.js"};
 const GODOT_THREADS_ENABLED = false;
 const engine = new Engine(GODOT_CONFIG);
 
